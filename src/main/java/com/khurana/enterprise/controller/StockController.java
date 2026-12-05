@@ -65,6 +65,7 @@ public class StockController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(stock);
 	}
 
+
 	@Operation(summary = "Update GST rate", description = "Updates the GST rate of a product by name and price")
 	@PutMapping("/gst/{name}/{price}/{gstRate}")
 	public StockEntity updateGstRate(@PathVariable String name, @PathVariable int price, @PathVariable double gstRate) {
