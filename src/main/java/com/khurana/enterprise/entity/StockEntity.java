@@ -14,7 +14,8 @@ public class StockEntity {
 	@GeneratedValue
 	private Long id;
 	private String name;
-	private double price;
+	private double sellingPrice;
+	private double mrp;
 	private int quantity;
 	private int box;
 	private int loosePcs;

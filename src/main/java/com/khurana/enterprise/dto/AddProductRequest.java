@@ -11,9 +11,13 @@ public class AddProductRequest {
     @NotBlank(message = "Product name cannot be blank")
     private String name;
 
-    @NotNull(message = "Price is required")
-    @Min(value = 1, message = "Price must be greater than zero")
-    private int price;
+    @NotNull(message = "Selling Price is required")
+    @Min(value = 1, message = "Selling Price must be greater than zero")
+    private double sellingPrice;
+
+    @NotNull(message = "MRP is required")
+    @Min(value = 1, message = "MRP must be greater than zero")
+    private double mrp;
 
     @Min(value = 0, message = "Quantity cannot be negative")
     private int quantity;

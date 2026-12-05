@@ -11,5 +11,5 @@ import com.khurana.enterprise.entity.StockEntity;
 public interface StockRepository extends JpaRepository<StockEntity, Long> {
 	List<StockEntity> findByName(String name);
 
-	StockEntity findByNameAndPrice(String name, double price);
+	StockEntity findByNameAndSellingPrice(String name, double sellingPrice);
 }

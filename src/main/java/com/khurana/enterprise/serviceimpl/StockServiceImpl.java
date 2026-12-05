@@ -36,10 +36,10 @@ public class StockServiceImpl implements StockService {
 
 	@Override
 	public StockEntity getStockByNameAndPrice(String name, int price) {
-		log.info("Fetching stock for name: {} and price: {}", name, price);
-		StockEntity stock = repo.findByNameAndPrice(name, price);
+		log.info("Fetching stock for name: {} and sellingPrice: {}", name, price);
+		StockEntity stock = repo.findByNameAndSellingPrice(name, price);
 		if (stock == null) {
-			throw new ProductNotFoundException("Product not found: " + name + " at price " + price);
+			throw new ProductNotFoundException("Product not found: " + name + " at sellingPrice " + price);
 		}
 		return stock;
 	}
@@ -47,7 +47,7 @@ public class StockServiceImpl implements StockService {
 	@Override
 	@Transactional
 	public StockEntity addProduct(AddProductRequest request) {
-		log.info("Adding product: {} price: {} box: {} pcsPerBox: {} loosePcs: {}", request.getName(), request.getPrice(), request.getBox(), request.getPcsPerBox(), request.getQuantity());
+		log.info("Adding product: {} sellingPrice: {} box: {} pcsPerBox: {} loosePcs: {}", request.getName(), request.getSellingPrice(), request.getBox(), request.getPcsPerBox(), request.getQuantity());
 
 		// Total quantity = (boxes * pcsPerBox) + loose pieces (quantity)
 		// Example: 2 boxes of 30 + 15 loose = 75 total pcs
@@ -61,7 +61,7 @@ public class StockServiceImpl implements StockService {
 			throw new InvalidRequestException("Either box or quantity must be provided");
 		}
 
-		StockEntity existingStock = repo.findByNameAndPrice(request.getName(), request.getPrice());
+		StockEntity existingStock = repo.findByNameAndSellingPrice(request.getName(), request.getSellingPrice());
 		if (existingStock != null) {
 			existingStock.setQuantity(existingStock.getQuantity() + totalQuantity);
 			if (request.getPcsPerBox() > 0) {
@@ -73,20 +73,22 @@ public class StockServiceImpl implements StockService {
 
 		StockEntity stock = new StockEntity();
 		stock.setName(request.getName());
-		stock.setPrice(request.getPrice());
-		stock.setQuantity(totalQuantity);
+		stock.setSellingPrice(request.getSellingPrice());
+		stock.setMrp(request.getMrp());
+		stock.setQuantity(request.getQuantity());
+		stock.setBox(request.getBox());
 		stock.setPcsPerBox(request.getPcsPerBox());
 		stock.setHsnCode(request.getHsnCode());
 		stock.setGstRate(request.getGstRate());
-		recalculateBoxes(stock);
+
 		return repo.save(stock);
 	}
 
 	@Override
 	@Transactional
-	public StockEntity updateStock(String name, int price, int quantity) {
-		log.info("Updating stock for name: {} price: {} qty: {}", name, price, quantity);
-		StockEntity stock = getStockByNameAndPrice(name, price);
+	public StockEntity updateStock(String name, int sellingPrice, int quantity) {
+		log.info("Updating stock for name: {} price: {} qty: {}", name, sellingPrice, quantity);
+		StockEntity stock = getStockByNameAndPrice(name, sellingPrice);
 		stock.setQuantity(stock.getQuantity() + quantity);
 		recalculateBoxes(stock);
 		return repo.save(stock);
@@ -101,9 +103,9 @@ public class StockServiceImpl implements StockService {
 
 	@Override
 	@Transactional
-	public StockEntity updateGstRate(String name, int price, double gstRate) {
-		log.info("Updating GST rate for product: {} price: {} newGstRate: {}%", name, price, gstRate);
-		StockEntity stock = getStockByNameAndPrice(name, price);
+	public StockEntity updateGstRate(String name, int sellingPrice, double gstRate) {
+		log.info("Updating GST rate for product: {} price: {} newGstRate: {}%", name, sellingPrice, gstRate);
+		StockEntity stock = getStockByNameAndPrice(name, sellingPrice);
 		stock.setGstRate(gstRate);
 		return repo.save(stock);
 	}

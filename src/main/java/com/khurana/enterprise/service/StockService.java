@@ -15,7 +15,7 @@ public interface StockService {
 
 	StockEntity addProduct(AddProductRequest request);
 
-	StockEntity updateStock(String name, int price, int quantity);
+	StockEntity updateStock(String name, int sellingPrice, int quantity);
 
-	StockEntity updateGstRate(String name, int price, double gstRate);
+	StockEntity updateGstRate(String name, int sellingPrice, double gstRate);
 }

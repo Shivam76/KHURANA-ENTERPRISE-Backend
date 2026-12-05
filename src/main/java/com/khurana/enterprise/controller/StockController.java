@@ -48,17 +48,17 @@ public class StockController {
 		return service.getStockByNameAndPrice(name, price);
 	}
 
-	@Operation(summary = "Update stock quantity", description = "Updates the quantity of a product in stock by name and price")
-	@PutMapping("/{name}/{price}/{qty}")
-	public StockEntity update(@PathVariable String name, @PathVariable int price, @PathVariable int qty) {
-		return service.updateStock(name, price, qty);
+	@Operation(summary = "Update stock quantity", description = "Updates the quantity of a product in stock by name and selling price")
+	@PutMapping("/{name}/{sellingPrice}/{qty}")
+	public StockEntity update(@PathVariable String name, @PathVariable int sellingPrice, @PathVariable int qty) {
+		return service.updateStock(name, sellingPrice, qty);
 	}
 
-	@Operation(summary = "Add product to stock", description = "Adds a biscuit product with name, price and quantity")
+	@Operation(summary = "Add product to stock", description = "Adds a biscuit product with name, selling price, MRP, and quantity")
 	@PostMapping("/add")
 	public ResponseEntity<StockEntity> addProduct(@Valid @RequestBody AddProductRequest request) {
 
-		log.info("Adding product: {} price: {}", request.getName(), request.getPrice());
+		log.info("Adding product: {} sellingPrice: {} MRP: {}", request.getName(), request.getSellingPrice(), request.getMrp());
 
 		StockEntity stock = service.addProduct(request);
 
