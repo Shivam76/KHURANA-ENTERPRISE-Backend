@@ -78,7 +78,7 @@ public class BillingServiceImpl implements BillingService {
 	}
 
 	private StockEntity fetchStock(ProductBill product) {
-		StockEntity stock = stockRepo.findByNameAndSellingPrice(product.getProductName(), product.getMrp());
+		StockEntity stock = stockRepo.findByNameAndSellingPrice(product.getProductName(), product.getPrice());
 		if (stock == null) {
 			throw new ProductNotFoundException("Product not found: " + product.getProductName() + " at price " + product.getPrice());
 		}
