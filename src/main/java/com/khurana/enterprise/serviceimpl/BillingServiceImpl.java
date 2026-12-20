@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.khurana.enterprise.dto.BillCreationDto;
 import com.khurana.enterprise.dto.BillCreationDto.ProductBill;
 import com.khurana.enterprise.entity.BillEntity;
+import com.khurana.enterprise.entity.CustomerEntity;
 import com.khurana.enterprise.entity.ProductDetails;
 import com.khurana.enterprise.entity.SaleEntity;
 import com.khurana.enterprise.entity.StockEntity;
@@ -21,6 +22,7 @@ import com.khurana.enterprise.repository.BillRepository;
 import com.khurana.enterprise.repository.SaleRepository;
 import com.khurana.enterprise.repository.StockRepository;
 import com.khurana.enterprise.service.BillingService;
+import com.khurana.enterprise.service.CustomerService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,13 +35,31 @@ public class BillingServiceImpl implements BillingService {
 	private final StockRepository stockRepo;
 	private final BillRepository billRepo;
 	private final SaleRepository saleRepo;
+	private final CustomerService customerService;
 
 	@Override
 	@Transactional
-	public BillEntity createBill(String shop, BillCreationDto request, boolean gst, String customerGstNumber, boolean skipStockCheck) {
+	public BillEntity createBill(String shopName, BillCreationDto request, boolean gstApplied, String customerGstNumber, boolean skipStockCheck, Long customerId) {
 
-		log.info("Creating bill for shop: {} | skipStockCheck: {}", shop, skipStockCheck);
+		log.info("Creating bill for shop: {} | skipStockCheck: {}", shopName, skipStockCheck);
 		validateRequest(request);
+
+		// Fetch customer by ID if provided
+		CustomerEntity customer;
+		if (customerId != null) {
+			customer = customerService.getCustomerById(customerId)
+					.orElseThrow(() -> new InvalidRequestException("Customer with ID " + customerId + " not found."));
+		} else {
+			// Fetch or create customer by shop name
+			List<CustomerEntity> customers = customerService.searchCustomersByShopName(shopName);
+			if (customers.isEmpty()) {
+				throw new InvalidRequestException("Customer not found. Please provide customer details to create a new customer.");
+			} else if (customers.size() > 1) {
+				throw new InvalidRequestException("Multiple customers found with the same shop name. Please refine your search by providing customer ID.");
+			} else {
+				customer = customers.get(0);
+			}
+		}
 
 		double totalAmount = 0;
 		int serialNo = 1;
@@ -56,19 +76,29 @@ public class BillingServiceImpl implements BillingService {
 			}
 
 			double grossAmount = product.getPrice() * product.getQty();
-			double amount = calculateAmount(grossAmount, stock, gst);
-			salesToSave.add(buildSaleEntity(product, shop, amount));
+			double amount = calculateAmount(grossAmount, stock, gstApplied);
+			salesToSave.add(buildSaleEntity(product, shopName, amount));
 			productList.add(buildProductDetails(product, stock, grossAmount, amount, serialNo++));
 
 			log.info("Current total amount for bill: {}", totalAmount);
 			totalAmount += amount;
 		}
 
+		// Create and save the bill
+		BillEntity bill = new BillEntity();
+		bill.setShopName(shopName);
+		bill.setCustomer(customer);
+		bill.setProducts(productList);
+		bill.setTotalAmount(totalAmount);
+		bill.setGstApplied(gstApplied);
+		bill.setCustomerGstNumber(customerGstNumber);
+		billRepo.save(bill);
+
+		// Update stock and save sales
 		stockRepo.saveAll(stocksToUpdate);
 		saleRepo.saveAll(salesToSave);
 
-		log.info("Final total amount for bill: {}", totalAmount);
-		return saveBill(shop, gst, customerGstNumber, totalAmount, productList);
+		return bill;
 	}
 
 	private void validateRequest(BillCreationDto request) {
@@ -142,21 +172,5 @@ public class BillingServiceImpl implements BillingService {
 		productDetails.setQuantity(product.getQty());
 		productDetails.setHsnCode(stock.getHsnCode());
 		return productDetails;
-	}
-
-	private BillEntity saveBill(String shop, boolean gst, String customerGstNumber, double totalAmount, List<ProductDetails> productList) {
-		BillEntity bill = new BillEntity();
-		bill.setProducts(productList);
-		bill.setShopName(shop);
-		bill.setTotalAmount(totalAmount);
-		bill.setCompanyName("Khurana Enterprise");
-		bill.setCustomerGstNumber(customerGstNumber);
-		bill.setOwnerAddress("Naveen Nagar");
-		bill.setOwnerGstNumber("89349394");
-		bill.setGstApplied(gst);
-		bill.setBillDate(LocalDateTime.now());
-
-		log.info("Saving bill for shop: {} | Total Amount: {}", shop, totalAmount);
-		return billRepo.save(bill);
 	}
 }

@@ -35,8 +35,9 @@ public class BillingController {
 							 @Valid @RequestBody BillCreationDto request,
 							 @RequestParam boolean gst,
 							 @RequestParam(required = false) String customerGstNumber,
-							 @RequestParam(required = false, defaultValue = "false") boolean skipStockCheck) {
-		return service.createBill(shopName, request, gst, customerGstNumber, skipStockCheck);
+							 @RequestParam(required = false, defaultValue = "false") boolean skipStockCheck,
+							 @RequestParam(required = false, defaultValue = "false") Long customerId) {
+		return service.createBill(shopName, request, gst, customerGstNumber, skipStockCheck, customerId);
 	}
 
 	@Operation(summary = "Get today's bills", description = "Fetches all bills generated today")

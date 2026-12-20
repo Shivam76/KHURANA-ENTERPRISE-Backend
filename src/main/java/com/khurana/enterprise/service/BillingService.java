@@ -10,6 +10,6 @@ public interface BillingService {
         BillCreationDto request,
         boolean gstApplied,
         String customerGstNumber,
-        boolean skipStockCheck
+        boolean skipStockCheck,Long customerId
     );
 }

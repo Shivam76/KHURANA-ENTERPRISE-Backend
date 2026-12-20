@@ -4,7 +4,9 @@ import java.util.List;
 
 import com.khurana.enterprise.dto.SalesSummaryDto;
 import com.khurana.enterprise.entity.SaleEntity;
+import org.springframework.stereotype.Service;
 
+@Service
 public interface SalesService {
 
 	List<SaleEntity> getDailySales();
