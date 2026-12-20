@@ -139,10 +139,21 @@ public class BillingServiceImpl implements BillingService {
 
 	private double calculateAmount(double grossAmount, StockEntity stock, boolean gst) {
 		double amount = grossAmount;
-		if (gst && stock.getGstRate() > 0) {
-			log.info("Applying GST for product: {} | Rate: {}% | Gross Amount: {}", stock.getName(), stock.getGstRate(), grossAmount);
-			amount += amount * (stock.getGstRate() / 100);
-			log.info("Amount after GST: {}", amount);
+		if (gst && stock.getCGstRate() > 0 && stock.getSGstRate()>0) {
+
+			double cGstAmount = grossAmount * (stock.getCGstRate() / 100);
+			double sGstAmount = grossAmount * (stock.getSGstRate() / 100);
+
+			amount = grossAmount + cGstAmount + sGstAmount;
+
+			log.info(
+					"Applying GST for product: {} | CGST: {}% | SGST: {}% | Gross: {} | Final: {}",
+					stock.getName(),
+					stock.getCGstRate(),
+					stock.getSGstRate(),
+					grossAmount,
+					amount
+			);
 		}
 		return amount;
 	}
@@ -167,7 +178,9 @@ public class BillingServiceImpl implements BillingService {
 		productDetails.setPrice(product.getPrice());
 		productDetails.setMrp(product.getMrp());
 		productDetails.setGrossAmount(grossAmount);
-		productDetails.setGstRate(stock.getGstRate());
+		productDetails.setCGstRate(stock.getCGstRate());
+
+		productDetails.setSGstRate(stock.getSGstRate());
 		productDetails.setAmount(amount);
 		productDetails.setQuantity(product.getQty());
 		productDetails.setHsnCode(stock.getHsnCode());

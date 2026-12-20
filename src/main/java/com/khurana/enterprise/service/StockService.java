@@ -11,11 +11,11 @@ public interface StockService {
 
 	List<StockEntity> getStockByName(String name);
 
-	StockEntity getStockByNameAndPrice(String name, int price);
+	StockEntity getStockByNameAndPrice(String name, double price);
 
 	StockEntity addProduct(AddProductRequest request);
 
-	StockEntity updateStock(String name, int sellingPrice, int quantity);
+	StockEntity updateStock(String name, double sellingPrice, int quantity);
 
-	StockEntity updateGstRate(String name, int sellingPrice, double gstRate);
+	StockEntity updateGstRate(String name, int sellingPrice, double cGstRate, double sGstRate);
 }

@@ -21,5 +21,7 @@ public class StockEntity {
 	private int loosePcs;
 	private int pcsPerBox;
 	private int hsnCode;
-	private double gstRate;
+	private double cGstRate;
+
+	private double sGstRate;
 }

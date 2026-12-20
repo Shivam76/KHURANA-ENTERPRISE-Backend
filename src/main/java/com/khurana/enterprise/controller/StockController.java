@@ -50,7 +50,7 @@ public class StockController {
 
 	@Operation(summary = "Update stock quantity", description = "Updates the quantity of a product in stock by name and selling price")
 	@PutMapping("/{name}/{sellingPrice}/{qty}")
-	public StockEntity update(@PathVariable String name, @PathVariable int sellingPrice, @PathVariable int qty) {
+	public StockEntity update(@PathVariable String name, @PathVariable double sellingPrice, @PathVariable int qty) {
 		return service.updateStock(name, sellingPrice, qty);
 	}
 
@@ -67,8 +67,8 @@ public class StockController {
 
 
 	@Operation(summary = "Update GST rate", description = "Updates the GST rate of a product by name and price")
-	@PutMapping("/gst/{name}/{price}/{gstRate}")
-	public StockEntity updateGstRate(@PathVariable String name, @PathVariable int price, @PathVariable double gstRate) {
-		return service.updateGstRate(name, price, gstRate);
+	@PutMapping("/gst/{name}/{price}/{sGstRate}/{cGstRate}")
+	public StockEntity updateGstRate(@PathVariable String name, @PathVariable int price, @PathVariable double cGstRate, double sGstRate) {
+		return service.updateGstRate(name, price, cGstRate, sGstRate);
 	}
 }

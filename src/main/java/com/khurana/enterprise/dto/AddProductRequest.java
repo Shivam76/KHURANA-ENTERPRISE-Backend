@@ -1,5 +1,6 @@
 package com.khurana.enterprise.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -29,6 +30,6 @@ public class AddProductRequest {
     private int pcsPerBox;
 
     private int hsnCode;
-
-    private double gstRate;
+    private double cgstRate;
+    private double sgstRate;
 }

@@ -35,7 +35,7 @@ public class StockServiceImpl implements StockService {
 	}
 
 	@Override
-	public StockEntity getStockByNameAndPrice(String name, int price) {
+	public StockEntity getStockByNameAndPrice(String name, double price) {
 		log.info("Fetching stock for name: {} and sellingPrice: {}", name, price);
 		StockEntity stock = repo.findByNameAndSellingPrice(name, price);
 		if (stock == null) {
@@ -75,18 +75,19 @@ public class StockServiceImpl implements StockService {
 		stock.setName(request.getName());
 		stock.setSellingPrice(request.getSellingPrice());
 		stock.setMrp(request.getMrp());
-		stock.setQuantity(request.getQuantity());
+		stock.setQuantity(totalQuantity);
 		stock.setBox(request.getBox());
 		stock.setPcsPerBox(request.getPcsPerBox());
 		stock.setHsnCode(request.getHsnCode());
-		stock.setGstRate(request.getGstRate());
-
+		log.info("cgst" +request.getCgstRate());
+		stock.setCGstRate(request.getCgstRate());
+		stock.setSGstRate(request.getSgstRate());
 		return repo.save(stock);
 	}
 
 	@Override
 	@Transactional
-	public StockEntity updateStock(String name, int sellingPrice, int quantity) {
+	public StockEntity updateStock(String name, double sellingPrice, int quantity) {
 		log.info("Updating stock for name: {} price: {} qty: {}", name, sellingPrice, quantity);
 		StockEntity stock = getStockByNameAndPrice(name, sellingPrice);
 		stock.setQuantity(stock.getQuantity() + quantity);
@@ -103,10 +104,11 @@ public class StockServiceImpl implements StockService {
 
 	@Override
 	@Transactional
-	public StockEntity updateGstRate(String name, int sellingPrice, double gstRate) {
-		log.info("Updating GST rate for product: {} price: {} newGstRate: {}%", name, sellingPrice, gstRate);
+	public StockEntity updateGstRate(String name, int sellingPrice, double cGstRate, double sGstRate) {
+		log.info("Updating GST rate for product: {} price: {} newGstRate: {}%", name, sellingPrice, cGstRate);
 		StockEntity stock = getStockByNameAndPrice(name, sellingPrice);
-		stock.setGstRate(gstRate);
+		stock.setCGstRate(cGstRate);
+		stock.setSGstRate(sGstRate);
 		return repo.save(stock);
 	}
 }

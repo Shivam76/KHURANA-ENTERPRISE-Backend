@@ -12,7 +12,9 @@ public class ProductDetails {
 	private double price;
 	private double mrp;
 	private double grossAmount;
-	private double gstRate;
+	private double cGstRate;
+
+	private double sGstRate;
 	private double amount;
 	private int quantity;
 	private int hsnCode;
